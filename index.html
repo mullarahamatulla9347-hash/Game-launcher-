@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Game Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #111;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+      overflow: hidden; /* Welcome screen ke dauran scroll disable */
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #00ff88;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .game-card {
+      background: #222;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .game-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 25px rgba(0, 255, 136, 0.3);
+    }
+    .game-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-bottom: 3px solid #00ff88;
+    }
+    .game-title {
+      padding: 12px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.1em;
+      background: #333;
+    }
+
+    /* Full Screen Game Overlay */
+    #game-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    #game-frame {
+      width: 95%;
+      height: 90%;
+      border: 3px solid #00ff88;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+    }
+    #close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: #ff3333;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      font-size: 1.2em;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    }
+    #close-btn:hover {
+      background: #ff6666;
+    }
+    .loading {
+      color: #00ff88;
+      font-size: 1.3em;
+      margin-top: 10px;
+    }
+
+    /* ===== Welcome Screen: Gamerz Zone ===== */
+    #welcome-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.98);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      flex-direction: column;
+      animation: fadeIn 1s ease-in-out;
+    }
+    #welcome-screen h1 {
+      font-size: 4.5rem;
+      color: #00ff88;
+      text-shadow: 
+        0 0 10px #00ff88,
+        0 0 20px #00ff88,
+        0 0 40px #00ff88,
+        0 0 80px #00ff88;
+      animation: neonPulse 1.5s infinite alternate;
+      margin-bottom: 20px;
+    }
+    #welcome-screen p {
+      font-size: 1.5rem;
+      color: #aaa;
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease 0.5s forwards;
+      opacity: 0;
+    }
+    #welcome-screen button {
+      background: #00ff88;
+      color: #000;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+      transition: all 0.3s;
+      animation: fadeInUp 1s ease 0.8s forwards;
+      opacity: 0;
+    }
+    #welcome-screen button:hover {
+      background: #00cc66;
+      transform: scale(1.1);
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+    }
+
+    /* Animations */
+    @keyframes neonPulse {
+      from { text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+      to { text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88, 0 0 60px #00ff88, 0 0 80px #00ff88; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Screen -->
+  <div id="welcome-screen">
+    <h1>Gamerz Zone</h1>
+    <p>Welcome to the Ultimate Gaming Hub!</p>
+    <button id="enter-btn">Enter Now</button>
+  </div>
+
+  <!-- Main Content -->
+  <h1>My Game Hub</h1>
+
+  <div class="games-grid" id="games-container">
+    <!-- Games yahan JS se add honge -->
+  </div>
+
+  <!-- Full Screen Game Overlay -->
+  <div id="game-overlay">
+    <button id="close-btn">X</button>
+    <iframe id="game-frame" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"></iframe>
+    <div class="loading">Game load ho raha hai...</div>
+  </div>
+
+  <script>
+    // === Games List ===
+    const games = [
+      {
+        title: "Tic Tac Toe",
+        logo: "https://img.itch.zone/aW1hZ2UvMTg5ODIyMi8xMTIxNTk1Ni5wbmc=/original/6e9n2c.png",
+        url: "https://tic-tac-toe-phi-dusky-25.vercel.app/"
+      },
+      {
+        title: "Flappy Bird",
+        logo: "https://via.placeholder.com/180x120/00ff88/000000?text=Flappy+Bird",
+        url: "https://flying-bird-bay.vercel.app/"
+      }
+    ];
+
+    // === DOM Elements ===
+    const container = document.getElementById('games-container');
+    const overlay = document.getElementById('game-overlay');
+    const iframe = document.getElementById('game-frame');
+    const closeBtn = document.getElementById('close-btn');
+    const loading = overlay.querySelector('.loading');
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const enterBtn = document.getElementById('enter-btn');
+
+    // === Show Welcome Screen Only Once (per session) ===
+    if (!sessionStorage.getItem('visited')) {
+      welcomeScreen.style.display = 'flex';
+      sessionStorage.setItem('visited', 'true');
+    } else {
+      welcomeScreen.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // === Enter Button - Hide Welcome & Enable Scroll ===
+    enterBtn.onclick = () => {
+      welcomeScreen.style.animation = 'fadeOut 0.8s forwards';
+      setTimeout(() => {
+        welcomeScreen.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }, 800);
+    };
+
+    // === Auto Hide After 4 Seconds (Backup) ===
+    setTimeout(() => {
+      if (welcomeScreen.style.display !== 'none') {
+        enterBtn.click();
+      }
+    }, 4000);
+
+    // === Add Games to Grid ===
+    games.forEach(game => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <img src="${game.logo}" alt="${game.title}" onerror="this.src='https://via.placeholder.com/180x120?text=No+Image'">
+        <div class="game-title">${game.title}</div>
+      `;
+      card.onclick = () => openGame(game.url);
+      container.appendChild(card);
+    });
+
+    // === Open Game in Fullscreen ===
+    function openGame(url) {
+      iframe.src = url;
+      overlay.style.display = 'flex';
+      loading.style.display = 'block';
+
+      iframe.onload = () => {
+        loading.style.display = 'none';
+      };
+
+      setTimeout(() => {
+        loading.style.display = 'none';
+      }, 12000);
+    }
+
+    // === Close Game Overlay ===
+    closeBtn.onclick = () => {
+      overlay.style.display = 'none';
+      iframe.src = '';
+    };
+
+    overlay.onclick = (e) => {
+      if (e.target === overlay) {
+        closeBtn.click();
+      }
+    };
+  </script>
+
+</body>
+</html>
